@@ -8,7 +8,6 @@ import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { PostsModule } from './posts/posts.module';
 import { CommentsModule } from './comments/comments.module';
-import { BullModule } from '@nestjs/bullmq';
 
 @Module({
   imports: [
@@ -30,12 +29,6 @@ import { BullModule } from '@nestjs/bullmq';
         dbName: configService.get('DB_NAME', 'notification_system'),
         debug: configService.get('NODE_ENV') === 'development',
       }),
-    }),
-    BullModule.forRoot({
-      connection: {
-        host: 'localhost',
-        port: 6379,
-      },
     }),
     NotificationModule,
     UsersModule,

@@ -38,7 +38,7 @@ export class SmsProcessor extends WorkerHost {
         },
       );
 
-      this.logger.log(`SMS sent to ${phone}: ${response.data}`);
+      this.logger.log(`SMS sent to ${phone}`);
       return response.data;
     } catch (error) {
       this.logger.error(`Failed to send SMS to ${phone}`, error);

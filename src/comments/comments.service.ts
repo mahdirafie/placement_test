@@ -42,7 +42,7 @@ export class CommentsService {
     if (post.author.uid !== senderId && post.author.uid) {
       await this.notificationService.createNotification({
         recipientId: post.author.uid,
-        message: `User ${sender.fullName} (${sender.uid}) commented on your post:\n${comment.content}`,
+        message: `User '${sender.fullName}' (${sender.uid}) commented on your post:\n${comment.content}`,
         channel: post.author.preferredChannel,
       });
     }

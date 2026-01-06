@@ -13,6 +13,12 @@ import { SmsProcessor } from './queues/notification.processor';
   imports: [
     MikroOrmModule.forFeature([Notification]),
     UsersModule,
+    BullModule.forRoot({
+      connection: {
+        host: 'localhost',
+        port: 6379,
+      },
+    }),
     BullModule.registerQueue({
       name: 'smsQueue',
       connection: { host: 'localhost', port: 6379 },
