@@ -14,6 +14,7 @@ import {
 } from '@mikro-orm/core';
 import { PostsService } from '../posts/posts.service';
 import { UsersService } from '../users/users.service';
+import { NotificationService } from '../notifications/notifications.service';
 
 @Injectable()
 export class CommentsService {
@@ -23,6 +24,7 @@ export class CommentsService {
     private em: EntityManager,
     private postService: PostsService,
     private userService: UsersService,
+    private notificationService: NotificationService,
   ) {}
 
   async create(createCommentDto: CreateCommentDto, senderId: number) {
@@ -36,6 +38,14 @@ export class CommentsService {
 
     this.em.persist(comment);
     await this.em.flush();
+
+    if (post.author.uid !== senderId && post.author.uid) {
+      await this.notificationService.createNotification({
+        recipientId: post.author.uid,
+        message: `User ${sender.fullName} (${sender.uid}) commented on your post:\n${comment.content}`,
+        channel: post.author.preferredChannel,
+      });
+    }
 
     return comment;
   }

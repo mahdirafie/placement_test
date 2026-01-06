@@ -75,7 +75,6 @@ export class UsersService {
 
     this.userRepo.assign(user, updateUserDto);
 
-    this.em.persist(user);
     await this.em.flush();
     return user;
   }

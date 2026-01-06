@@ -1,13 +1,14 @@
 import { Module } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import mikroOrmConfig from '../mikro-orm.config'
+import mikroOrmConfig from '../mikro-orm.config';
 import { NotificationModule } from './notifications/notifications.module';
 import { PostgreSqlDriver } from '@mikro-orm/postgresql';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { PostsModule } from './posts/posts.module';
 import { CommentsModule } from './comments/comments.module';
+import { BullModule } from '@nestjs/bullmq';
 
 @Module({
   imports: [
@@ -29,6 +30,12 @@ import { CommentsModule } from './comments/comments.module';
         dbName: configService.get('DB_NAME', 'notification_system'),
         debug: configService.get('NODE_ENV') === 'development',
       }),
+    }),
+    BullModule.forRoot({
+      connection: {
+        host: 'localhost',
+        port: 6379,
+      },
     }),
     NotificationModule,
     UsersModule,

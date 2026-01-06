@@ -41,7 +41,7 @@ export class PostsService {
   }
 
   async findOne(id: number) {
-    const post = await this.postRepo.findOne({ pid: id });
+    const post = await this.postRepo.findOne({ pid: id }, {populate: ['author']});
     if (!post) {
       throw new NotFoundException('Post Not Found!');
     }

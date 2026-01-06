@@ -1,37 +1,15 @@
-import {
-  IsEnum,
-  IsNumber,
-  IsNotEmpty,
-  ValidateNested,
-  IsOptional,
-} from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsEnum, IsNotEmpty, IsNumber, IsString } from 'class-validator';
 import { NotificationChannel } from '../enums/channel.enum';
 
-class PayloadDto {
-  @IsNotEmpty()
-  message!: string;
-
-  @IsOptional()
-  title?: string;
-
-  @IsOptional()
-  metadata?: Record<string, any>;
-}
-
 export class CreateNotificationDto {
-  @IsEnum(NotificationChannel)
-  channel!: NotificationChannel;
-
   @IsNumber()
   @IsNotEmpty()
-  recipient!: number;
+  recipientId: number;
 
-  @IsNumber()
-  @IsOptional()
-  sender?: number;
+  @IsString()
+  @IsNotEmpty()
+  message: string;
 
-  @ValidateNested()
-  @Type(() => PayloadDto)
-  payload!: PayloadDto;
+  @IsEnum(NotificationChannel)
+  channel: NotificationChannel;
 }

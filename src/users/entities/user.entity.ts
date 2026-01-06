@@ -33,7 +33,7 @@ export class User {
   @OneToMany(() => Post, (post) => post.author, { orphanRemoval: true })
   writtenPosts = new Collection<Post>(this);
 
-  @OneToMany(() => Comment, comment => comment.sender, {
+  @OneToMany(() => Comment, (comment) => comment.sender, {
     orphanRemoval: true,
   })
   comments = new Collection<Comment>(this);
@@ -44,4 +44,7 @@ export class User {
     onCreate: () => NotificationChannel.IN_APP,
   })
   preferredChannel: NotificationChannel;
+
+  @Property({ nullable: true })
+  pushToken?: string;
 }

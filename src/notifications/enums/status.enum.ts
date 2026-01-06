@@ -1,4 +1,4 @@
-export enum Status {
+export enum NotificationStatus {
     PENDING = 'PENDING',
     SENT = 'SENT',
     FAILED = 'FAILED'
