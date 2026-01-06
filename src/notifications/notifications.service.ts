@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   EntityManager,
   EntityRepository,
@@ -10,11 +10,7 @@ import { Notification } from './entities/notification.entity';
 import { NotificationStatus } from './enums/status.enum';
 import { CreateNotificationDto } from './dto/create-notification.dto';
 import { UsersService } from '../users/users.service';
-import { NotificationsGateway } from './gateways/notifications.gateway';
-import { NotificationChannel } from './enums/channel.enum';
-import { InjectQueue } from '@nestjs/bullmq';
-import { Queue } from 'bullmq';
-// import { PushService } from '../push/push.service';
+import { NotificationStrategyFactory } from './channels/notification-strategy.factory';
 
 @Injectable()
 export class NotificationService {
@@ -23,46 +19,26 @@ export class NotificationService {
     private notificationRepository: EntityRepository<Notification>,
     private em: EntityManager,
     private userService: UsersService,
-    private notificationGateWay: NotificationsGateway,
-    @InjectQueue('smsQueue')
-    private smsQueue: Queue,
-    // private pushService: PushService,
+    private readonly strategyFactory: NotificationStrategyFactory,
   ) {}
 
   async createNotification(dto: CreateNotificationDto) {
     const user = await this.userService.findOne(dto.recipientId);
 
     const notif = this.notificationRepository.create({
+      recipient: user,
+      message: dto.message,
       channel: dto.channel,
       isRead: false,
-      message: dto.message,
-      recipient: user,
       status: NotificationStatus.PENDING,
-    } as RequiredEntityData<Notification>);
+    }as RequiredEntityData<Notification>);
 
-    this.em.persist(notif)
+    this.em.persist(notif);
     await this.em.flush();
 
     try {
-      if (user.preferredChannel === NotificationChannel.IN_APP && user.uid) {
-        this.notificationGateWay.sendNotification(user.uid, dto.message);
-      } else if (user.preferredChannel === NotificationChannel.SMS) {
-        await this.smsQueue.add('sendSMS', {
-          phone: user.phoneNumber,
-          message: dto.message,
-        });
-      }
-      // else if (
-      //   user.preferredChannel === NotificationChannel.PUSH &&
-      //   user.pushToken
-      // ) {
-      //   await this.pushService.sendPush(
-      //     user.pushToken,
-      //     'New Notification',
-      //     dto.message,
-      //   );
-      // }
-
+      const strategy = this.strategyFactory.getStrategy(user.preferredChannel);
+      await strategy.send(notif);
       notif.status = NotificationStatus.SENT;
     } catch (error) {
       notif.status = NotificationStatus.FAILED;
@@ -70,10 +46,7 @@ export class NotificationService {
 
     await this.em.flush();
 
-    return {
-      message: 'notification created successfully!',
-      notification: notif,
-    };
+    return notif;
   }
 
   async deleteNotification(id: number) {
