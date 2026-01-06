@@ -1,20 +1,22 @@
 import {
   BadRequestException,
   Injectable,
-  Logger,
   NotFoundException,
-  UseGuards,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { EntityManager, EntityRepository } from '@mikro-orm/postgresql';
+import {
+  EntityManager,
+  EntityRepository,
+  RequiredEntityData,
+} from '@mikro-orm/postgresql';
 import { User } from './entities/user.entity';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import * as bcrypt from 'bcrypt';
+import { ChangeUserPreferredNotificationChannelDto } from './dto/change-user-preferred-channel.dto';
 
 @Injectable()
 export class UsersService {
-
   constructor(
     @InjectRepository(User)
     private userRepo: EntityRepository<User>,
@@ -38,7 +40,7 @@ export class UsersService {
       phoneNumber: createUserDto.phoneNumber,
       fullName: createUserDto.fullName,
       password: hashedPassword,
-    });
+    } as RequiredEntityData<User>);
 
     this.em.persist(user);
     await this.em.flush();
@@ -83,5 +85,22 @@ export class UsersService {
     if (!deleteCount) throw new NotFoundException('User Not Found');
 
     return { message: 'User removed successfully' };
+  }
+
+  async changeNotificationChannel(
+    dto: ChangeUserPreferredNotificationChannelDto,
+    userId: number,
+  ) {
+    const user = await this.userRepo.findOne({ uid: userId });
+    if (!user) throw new NotFoundException('User Not Found');
+
+    user.preferredChannel = dto.channel;
+
+    await this.em.flush();
+
+    return {
+      message: 'changed the user preferred channel!',
+      channel: user.preferredChannel,
+    };
   }
 }

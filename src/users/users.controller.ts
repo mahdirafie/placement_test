@@ -1,8 +1,21 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, ValidationPipe, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  ValidationPipe,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { AdminGuard } from '../auth/admin.guard';
+import { ChangeUserPreferredNotificationChannelDto } from './dto/change-user-preferred-channel.dto';
+import { AuthGuard } from '@nestjs/passport';
 
 @UseGuards(AdminGuard)
 @Controller('users')
@@ -30,12 +43,24 @@ export class UsersController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body(ValidationPipe) updateUserDto: UpdateUserDto) {
+  update(
+    @Param('id') id: string,
+    @Body(ValidationPipe) updateUserDto: UpdateUserDto,
+  ) {
     return this.usersService.update(+id, updateUserDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.usersService.remove(+id);
+  }
+
+  @UseGuards(AuthGuard('myjwt'))
+  @Patch()
+  changeNotificationChannel(
+    @Body(ValidationPipe) dto: ChangeUserPreferredNotificationChannelDto,
+    @Request() req: any,
+  ) {
+    return this.usersService.changeNotificationChannel(dto, req.user.uid);
   }
 }

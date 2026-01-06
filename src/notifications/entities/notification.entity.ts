@@ -1,42 +1,24 @@
-import { Entity, PrimaryKey, Property, Enum, ManyToOne } from '@mikro-orm/core';
-import { Channel } from '../enums/channel.enum';
-import { Status } from '../enums/status.enum';
+import { Entity, ManyToOne, PrimaryKey, Property } from '@mikro-orm/core';
 import { User } from '../../users/entities/user.entity';
+import { NotificationChannel } from '../enums/channel.enum';
 
 @Entity({ tableName: 'notifications' })
 export class Notification {
-  @PrimaryKey({
-    type: 'int',
-    autoincrement: true,
-    primary: true,
-  })
+  @PrimaryKey()
   id!: number;
-
-  @Enum(() => Channel)
-  channel!: Channel;
 
   @ManyToOne(() => User)
   recipient!: User;
 
-  @ManyToOne(() => User)
-  sender!: User;
+  @Property({ type: 'text' })
+  message!: string;
 
-  @Property({ type: 'jsonb' })
-  payload!: {
-    message: string;
-    title?: string;
-    metadata?: Record<string, any>;
-  };
+  @Property({ type: 'enum', onCreate: () => NotificationChannel.IN_APP })
+  channel!: NotificationChannel;
 
-  @Enum(() => Status)
-  status: Status = Status.PENDING;
+  @Property({ default: false })
+  isRead!: boolean;
 
-  @Property({ nullable: true })
-  errorMessage?: string;
-
-  @Property()
-  createdAt!: Date;
-
-  @Property({ nullable: true })
-  sentAt?: Date;
+  @Property({ type: 'datetime' })
+  createdAt: Date = new Date();
 }

@@ -3,7 +3,6 @@ import { EntityManager, EntityRepository } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 
 import { Notification } from './entities/notification.entity';
-import { Channel } from './enums/channel.enum';
 import { Status } from './enums/status.enum';
 import { CreateNotificationDto } from './dto/create-notification.dto';
 

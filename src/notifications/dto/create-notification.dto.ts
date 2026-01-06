@@ -6,7 +6,7 @@ import {
   IsOptional,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { Channel } from '../enums/channel.enum';
+import { NotificationChannel } from '../enums/channel.enum';
 
 class PayloadDto {
   @IsNotEmpty()
@@ -20,8 +20,8 @@ class PayloadDto {
 }
 
 export class CreateNotificationDto {
-  @IsEnum(Channel)
-  channel!: Channel;
+  @IsEnum(NotificationChannel)
+  channel!: NotificationChannel;
 
   @IsNumber()
   @IsNotEmpty()

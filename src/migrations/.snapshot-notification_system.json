@@ -44,6 +44,16 @@
           "nullable": false,
           "length": 255,
           "mappedType": "string"
+        },
+        "preferred_channel": {
+          "name": "preferred_channel",
+          "type": "smallint",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "default": "0",
+          "mappedType": "smallint"
         }
       },
       "name": "users",
@@ -156,20 +166,6 @@
           "nullable": false,
           "mappedType": "integer"
         },
-        "channel": {
-          "name": "channel",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "enumItems": [
-            "SMS",
-            "IN_APP",
-            "PUSH"
-          ],
-          "mappedType": "enum"
-        },
         "recipient_uid": {
           "name": "recipient_uid",
           "type": "int",
@@ -179,48 +175,33 @@
           "nullable": false,
           "mappedType": "integer"
         },
-        "sender_uid": {
-          "name": "sender_uid",
-          "type": "int",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "mappedType": "integer"
-        },
-        "payload": {
-          "name": "payload",
-          "type": "jsonb",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "mappedType": "json"
-        },
-        "status": {
-          "name": "status",
+        "message": {
+          "name": "message",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "default": "'PENDING'",
-          "enumItems": [
-            "PENDING",
-            "SENT",
-            "FAILED"
-          ],
-          "mappedType": "enum"
+          "mappedType": "text"
         },
-        "error_message": {
-          "name": "error_message",
-          "type": "varchar(255)",
+        "channel": {
+          "name": "channel",
+          "type": "smallint",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": true,
-          "length": 255,
-          "mappedType": "string"
+          "nullable": false,
+          "mappedType": "smallint"
+        },
+        "is_read": {
+          "name": "is_read",
+          "type": "boolean",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "default": "false",
+          "mappedType": "boolean"
         },
         "created_at": {
           "name": "created_at",
@@ -229,16 +210,6 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "length": 6,
-          "mappedType": "datetime"
-        },
-        "sent_at": {
-          "name": "sent_at",
-          "type": "timestamptz",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
           "length": 6,
           "mappedType": "datetime"
         }
@@ -263,18 +234,6 @@
           "constraintName": "notifications_recipient_uid_foreign",
           "columnNames": [
             "recipient_uid"
-          ],
-          "localTableName": "public.notifications",
-          "referencedColumnNames": [
-            "uid"
-          ],
-          "referencedTableName": "public.users",
-          "updateRule": "cascade"
-        },
-        "notifications_sender_uid_foreign": {
-          "constraintName": "notifications_sender_uid_foreign",
-          "columnNames": [
-            "sender_uid"
           ],
           "localTableName": "public.notifications",
           "referencedColumnNames": [

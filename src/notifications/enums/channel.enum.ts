@@ -1,5 +1,5 @@
-export enum Channel {
-    SMS = 'SMS',
-    IN_APP = 'IN_APP',
-    PUSH = 'PUSH'
-}
+export enum NotificationChannel {
+    IN_APP = 0,
+    PUSH = 1,
+    SMS = 2,
+  }
